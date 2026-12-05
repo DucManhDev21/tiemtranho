@@ -104,6 +104,8 @@ body::before{content:"";position:fixed;inset:-30%;z-index:-1;background:radial-g
 .fly svg{width:22px;height:22px}
 .bump{animation:bump .4s}
 @keyframes bump{30%{transform:scale(1.18)}}
+.c3{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.bubble{z-index:2}
 .say{position:absolute;top:104px;left:12px;max-width:44%;background:rgba(20,14,10,.84);border:1px solid var(--line);font-size:12px;line-height:1.4;padding:7px 10px;border-radius:14px 14px 14px 4px;z-index:2;box-shadow:0 8px 18px rgba(0,0,0,.35);animation:pop .35s}
 .react{position:absolute;left:50%;top:50%;width:min(280px,84%);transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;transition:.25s;background:rgba(20,14,10,.94);border:1px solid var(--gold);border-radius:20px;padding:14px 16px;text-align:center;z-index:5;box-shadow:0 16px 40px rgba(0,0,0,.5)}
 .react.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -352,6 +354,7 @@ import {getAnalytics} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,signInWithRedirect,signInAnonymously,GoogleAuthProvider,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,getDoc,setDoc,updateDoc,increment,arrayUnion,collection,query,orderBy,limit,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const firebaseConfig = {
   apiKey: "AIzaSyA65Ybmwb8lL6Kb_NNQ3QWhpJ5r8aYgYZc",
   authDomain: "tiemtranho-15705.firebaseapp.com",
@@ -389,10 +392,10 @@ const ING = {
 const DRINKS = [
   {n:"Trà Đào Cam Sả", i:["tra","dao","cam","sa"], p:60, lv:1},
   {n:"Trà Chanh Sả", i:["tra","chanh","sa"], p:40, lv:1},
-  {n:"Trà Sữa Trân Châu", i:["tra","sua","tran"], p:50, lv:2},
-  {n:"Matcha Latte", i:["matcha","sua"], p:45, lv:2},
-  {n:"Cà Phê Sữa Đá", i:["cafe","sua"], p:48, lv:3},
-  {n:"Hồng Trà Kem Cheese", i:["tra","kem","sua"], p:55, lv:3},
+  {n:"Trà Sữa Trân Châu", i:["tra","sua","tran"], p:50, lv:1},
+  {n:"Matcha Latte", i:["matcha","sua"], p:45, lv:1},
+  {n:"Cà Phê Sữa Đá", i:["cafe","sua"], p:48, lv:2},
+  {n:"Hồng Trà Kem Cheese", i:["tra","kem","sua"], p:55, lv:2},
   {n:"Sữa Dâu Tây", i:["dau","sua"], p:42, lv:4},
   {n:"Cà Phê Dừa", i:["cafe","dua"], p:55, lv:4},
   {n:"Dừa Dâu Tuyết", i:["dua","dau","tran"], p:62, lv:5},
@@ -536,6 +539,122 @@ ${eyes}
 ${mouth}
 </svg>`;
 }
+// ===== Khách 3D (Three.js) =====
+const R3 = new THREE.WebGLRenderer({antialias: true, alpha: true});
+const cv = R3.domElement;
+cv.className = "c3";
+document.querySelector(".stagewrap").append(cv);
+R3.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+R3.shadowMap.enabled = true;
+R3.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene3 = new THREE.Scene();
+const cam3 = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+cam3.position.set(0, 1.3, 5.2);
+cam3.lookAt(0, 1.02, 0);
+scene3.add(new THREE.HemisphereLight(0xfff1d6, 0x3a2418, 1.1));
+const sun = new THREE.DirectionalLight(0xffe0b0, 2.2);
+sun.position.set(2.5, 4, 3);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.radius = 6;
+scene3.add(sun);
+const lampL = new THREE.PointLight(0xffc27a, 4, 9);
+lampL.position.set(0, 3, 1.5);
+scene3.add(lampL);
+const floor3 = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({opacity: .35}));
+floor3.rotation.x = -Math.PI / 2;
+floor3.receiveShadow = true;
+scene3.add(floor3);
+
+const std = (c, r = .55) => new THREE.MeshStandardMaterial({color: c, roughness: r});
+function buildCustomer(q) {
+  const fo = q.s >= 100, s = q.s % 100;
+  const skin = fo ? "#f6dcc0" : "#f1cfa8", hairC = fo ? "#d9b25a" : HAIR[s % 4], top = PAL[s % 6];
+  const g = new THREE.Group();
+  const add = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  const legM = std("#3a2a1d");
+  add(new THREE.CylinderGeometry(.09, .08, .62, 16), legM, -.13, .31);
+  add(new THREE.CylinderGeometry(.09, .08, .62, 16), legM, .13, .31);
+  add(new THREE.CylinderGeometry(.27, .36, .95, 24), std(top), 0, .78);
+  add(new THREE.CylinderGeometry(.27, .27, .04, 24), std("#fff4e0"), 0, 1.27);
+  add(new THREE.CylinderGeometry(.1, .1, .14, 16), std(skin), 0, 1.33);
+  add(new THREE.CylinderGeometry(.075, .065, .7, 14), std(top), -.37, .78).rotation.z = .16;
+  add(new THREE.CylinderGeometry(.075, .065, .7, 14), std(top), .37, .78).rotation.z = -.16;
+
+  const head = new THREE.Group();
+  head.position.set(0, 1.62, 0);
+  g.add(head);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(.3, 32, 24), std(skin, .5));
+  face.scale.set(1, 1.08, .96); face.castShadow = true; head.add(face);
+  const hm = std(hairC, .6);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.315, 32, 16, 0, Math.PI * 2, 0, Math.PI * .52), hm);
+  cap.position.y = .03; cap.castShadow = true; head.add(cap);
+  if (s % 4 === 1) { const bun = new THREE.Mesh(new THREE.SphereGeometry(.13, 20, 16), hm); bun.position.set(0, .36, -.14); head.add(bun); }
+  if (s % 4 === 2) { const back = new THREE.Mesh(new THREE.BoxGeometry(.5, .8, .16), hm); back.position.set(0, -.2, -.2); head.add(back); }
+
+  const white = std("#ffffff", .3), pupil = std("#1d1410", .3);
+  const eyes = [-.11, .11].map(x => {
+    const e = new THREE.Group(); e.position.set(x, .02, .27);
+    const w = new THREE.Mesh(new THREE.SphereGeometry(.055, 16, 12), white); w.scale.set(.95, 1.15, .45); e.add(w);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(.032, 12, 10), pupil); p.position.z = .025; e.add(p);
+    head.add(e); return e;
+  });
+  const brows = [-.11, .11].map(x => { const b = new THREE.Mesh(new THREE.BoxGeometry(.13, .026, .02), hm); b.position.set(x, .118, .29); head.add(b); return b; });
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(.065, .014, 8, 20, Math.PI), std("#8a3030", .4));
+  mouth.position.set(0, -.12, .285); head.add(mouth);
+  const cheek = std("#f08e7a", .8);
+  [-.18, .18].forEach(x => { const c = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 10), cheek); c.scale.set(1.3, .7, .35); c.position.set(x, -.06, .25); head.add(c); });
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(.03, 10, 8), std(skin)); nose.position.set(0, -.02, .3); head.add(nose);
+  [-.3, .3].forEach(x => { const ea = new THREE.Mesh(new THREE.SphereGeometry(.06, 12, 10), std(skin)); ea.position.set(x, 0, 0); ea.scale.set(.6, 1, 1); head.add(ea); });
+  scene3.add(g);
+  return {id: q.id, g, head, eyes, brows, mouth, walk: 0, act: null, mood: "idle"};
+}
+function applyMood(m, mood) {
+  const angry = mood === "angry" || mood === "ok";
+  m.brows.forEach((b, i) => {
+    b.position.y = angry ? .095 : .118;
+    b.rotation.z = angry ? (i ? .35 : -.35) : (i ? -.08 : .08);
+  });
+  m.mouth.rotation.z = angry ? 0 : Math.PI;
+  m.mouth.scale.set(mood === "happy" ? 1.25 : 1, mood === "happy" ? 1.4 : 1, 1);
+  m.mood = mood;
+}
+let cur3 = null;
+function c3show(q, mood, enter) {
+  if (!q) { if (cur3) scene3.remove(cur3.g); cur3 = null; return; }
+  if (!cur3 || cur3.id !== q.id) {
+    if (cur3) scene3.remove(cur3.g);
+    cur3 = buildCustomer(q);
+    cur3.walk = enter ? performance.now() : 0;
+  }
+  applyMood(cur3, mood);
+}
+function c3act(kind) { if (cur3) cur3.act = {kind, start: performance.now()}; }
+function frame3(now) {
+  requestAnimationFrame(frame3);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (w && cv.width !== Math.round(w * R3.getPixelRatio())) { R3.setSize(w, h, false); cam3.aspect = w / h; cam3.updateProjectionMatrix(); }
+  const m = cur3;
+  if (m) {
+    const t = now / 1000;
+    let ox = 0, oy = Math.sin(t * 2.2) * .02;
+    if (m.walk) { const k = Math.min(1, (now - m.walk) / 1100), e = 1 - Math.pow(1 - k, 3); ox += (1 - e) * 2.6; if (k >= 1) m.walk = 0; }
+    if (m.act) {
+      const k = (now - m.act.start) / 1000, kd = m.act.kind;
+      if (kd === "shake") ox += Math.sin(k * 40) * .06 * Math.max(0, 1 - k * 2);
+      if (kd === "hop") oy += Math.abs(Math.sin(k * 9)) * .5 * Math.max(0, 1 - k * 1.5);
+      if (kd === "slump") m.head.rotation.z = Math.min(.35, k * .8);
+      if (kd !== "shake" && k > .6) ox += (kd === "hop" ? 1 : -1) * 5 * Math.pow(Math.min(1, (k - .6) / .9), 2);
+    }
+    m.g.position.set(ox, oy, 0);
+    m.head.rotation.y = Math.sin(t * .7) * .12;
+    const blink = (t % 4) < .12 ? .1 : 1;
+    m.eyes.forEach(e => { e.scale.y = m.mood === "happy" ? .25 : blink; });
+  }
+  R3.render(scene3, cam3);
+}
+requestAnimationFrame(frame3);
+
 const motes = () => Array.from({length: 6}, () => `<i class="mote" style="left:${Math.random() * 90 | 0}%;top:${Math.random() * 60 | 0}%;animation-delay:${(Math.random() * 5).toFixed(1)}s"></i>`).join("");
 const ring = q => {
   const f = Math.max(0, q.t / q.max);
@@ -564,10 +683,11 @@ function renderTop() {
 }
 function renderStage(mood, enter = true) {
   $("stage").classList.remove("leaving");
+  c3show(Q[sel], mood || "idle", enter);
   const q = Q[sel];
   $("stage").innerHTML = `<div class="lamp"></div><div class="win"></div>${motes()}` + (q
     ? `<div class="bubble"><div class="rec" style="justify-content:center">${q.d.i.map(chip).join("")}</div><small>${q.d.n}</small></div><div class="say">${esc(q.line || "")}</div>
-       <div class="char${enter ? " enter" : ""}">${char(q.s, mood || "idle")}</div>`
+       `
     : `<div class="empty">${openNow() ? "Đang chờ khách ghé tiệm…" : "Tiệm đang đóng cửa · mở lại lúc 6:00"}</div>`) + `<div class="counter"></div>`;
 }
 function renderQ() {
@@ -640,7 +760,7 @@ const LN = {
   w: ["Trà đào hôm nay thế nào nhỉ?", "Nhanh lên nha chủ quán ơi!", "Ế, sao lâu thế?", "Nóng quá, cho mình ly mát!"],
   g: ["Đèo mẹ ngon quá!", "Ngon quá, chan bố mày đê!", "Quá đã, lần sau tao quay lại!"],
   b: ["Ối trời, sai món rồi!", "Ủa, mình gọi trà đào mà?", "Thôi kệ, mình về đây."],
-  fw: ["Hmm, how long?", "Excuse me, I'm waiting!"], fg: ["Wow, this is amazing!", "So delicious, thank you!"], fb: ["This is not my order…", "Oops, wrong drink."]
+  fw: ["Hmm, how long?", "Excuse me, I'm waiting!"], fg: ["Wow, this is amazing!", "So delicious, thank you!"], fb: ["This is not my order…", "Oops, wrong drink."], m: ["Tạm được, hơi chờ lâu xíu.", "Uống được, chưa ấn tượng."], fm: ["Okay, not bad.", "A bit slow, but ok."]
 };
 const FR = {5: ["Wow, this is amazing!", "Perfect, thank you!"], 4: ["So delicious!", "Very nice tea."], 3: ["Okay, not bad."], 2: ["A bit slow, but ok."], 1: ["This is not my order…", "Oops, wrong drink."]};
 const say = (q, s) => q.fo ? pick(FR[s]) : pick(REV[s]);
@@ -684,18 +804,18 @@ function serve() {
   busy = true; stageKey = null;
   $("serve").disabled = true;
   cup = []; renderCup();
-  q.line = pick(LN[(q.fo ? "f" : "") + (ok ? (s >= 3 ? "g" : "w") : "b")]);
+  q.line = pick(LN[(q.fo ? "f" : "") + (ok ? (s >= 3 ? "g" : "m") : "b")]);
   renderStage(mood, false);
   if (!(ok && s >= 3)) {
-    $("stage").querySelector(".char")?.classList.add("shake");
+    c3act("shake");
     $("stage").insertAdjacentHTML("beforeend", '<div class="drop"></div>');
   }
   setTimeout(() => {
     $("stage").classList.add("leaving");
-    $("stage").querySelector(".char")?.classList.add(ok && s >= 3 ? "exit-happy" : "exit-sad");
+    c3act(ok && s >= 3 ? "hop" : "slump");
     if (ok && s >= 3) confetti();
   }, 700);
-  showReact(s, ok ? `+${fmt(pay)} xu` : "Sai công thức", text);
+  showReact(s, ok ? `+${fmt(pay)} xu` : "Sai công thức", q.line);
   renderTop();
   setTimeout(() => {
     Q = Q.filter(x => x !== q);
@@ -814,6 +934,11 @@ function tick() {
       toast(`${late.length} khách bỏ về · -${3 * late.length} danh tiếng`);
       renderTop(); save();
     }
+    if (!openNow() && Q.length && !busy) {
+      busy = true; c3act("slump");
+      setTimeout(() => { Q = []; sel = 0; busy = false; stageKey = null; renderTop(); }, 900);
+    }
+    if (Q[sel] && Math.random() < .05) { const sy = $("stage").querySelector(".say"); if (sy) sy.textContent = pick(Q[sel].fo ? LN.fw : LN.w); }
     sel = Math.min(sel, Math.max(0, Q.length - 1));
     const k = Q[sel] ? Q[sel].id : 0;
     if (k !== stageKey) { stageKey = k; renderStage(); }
@@ -877,8 +1002,8 @@ onAuthStateChanged(auth, async u => {
     $("refInfo").textContent = `Đã mời ${fmt(U.refCount)} người. Bạn nhận 1.000 xu và 2 kim cương cho mỗi người mới, họ nhận 500 xu.`;
     $("loader").classList.add("hide");
     $("game").classList.remove("hide");
-    spawn(); spawn();
-    stageKey = Q[0].id; renderStage();
+    if (openNow()) { spawn(); spawn(); }
+    stageKey = Q[0] ? Q[0].id : null; renderStage();
     sig = Q.map(q => q.id).join() + "|" + sel; renderQ();
     renderTop(); renderDaily(); renderUp(); renderCup(); renderDrawer();
 
