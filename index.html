@@ -53,11 +53,11 @@ input{font:inherit;width:100%;padding:12px 14px;border-radius:14px;border:1px so
 .nav button .u{width:20px;height:20px}
 .nav button.on{color:#2a1a08;background:linear-gradient(180deg,#f8d07e,#d99b3f)}
 .stagewrap{position:relative}
-.stage{position:relative;height:262px;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 0 60px rgba(0,0,0,.35);background:radial-gradient(260px 180px at 50% 22%,rgba(255,200,120,.2),transparent 70%),linear-gradient(180deg,#4a3422 0,#33241a 60%,#2a1d15 100%)}
+.stage{position:relative;height:210px;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.4),inset 0 0 60px rgba(0,0,0,.35);background:radial-gradient(260px 180px at 50% 22%,rgba(255,200,120,.2),transparent 70%),linear-gradient(180deg,#4a3422 0,#33241a 60%,#2a1d15 100%)}
 .stage .win{position:absolute;top:18px;left:16px;width:58px;height:74px;border-radius:29px 29px 6px 6px;border:2px solid rgba(255,230,180,.22);background:linear-gradient(180deg,rgba(255,236,190,.22),rgba(255,236,190,.03))}
 .stage .win::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,230,180,.18)}
 .counter{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,#9a6a3e,#5e3b20);border-top:3px solid #d0a06a;box-shadow:inset 0 8px 14px rgba(0,0,0,.3)}
-.char{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:132px}
+.char{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:118px}
 .char svg{width:100%;height:auto;display:block;overflow:visible}
 .bubble{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;background:#f6ecd9;color:#2a1a08;border-radius:18px;padding:8px 10px;box-shadow:0 8px 18px rgba(0,0,0,.35);text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;background:#f6ecd9;transform:translateX(-50%) rotate(45deg)}
@@ -87,6 +87,23 @@ input{font:inherit;width:100%;padding:12px 14px;border-radius:14px;border:1px so
 @keyframes dropf{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}100%{opacity:0;transform:translateY(34px)}}
 .conf{position:absolute;left:50%;top:40%;width:7px;height:7px;border-radius:2px;z-index:4;animation:cf 1.1s ease-out forwards}
 @keyframes cf{0%{transform:translate(-50%,0) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--x)),var(--y)) rotate(400deg);opacity:0}}
+body::before{content:"";position:fixed;inset:-30%;z-index:-1;background:radial-gradient(circle at 30% 25%,var(--glow),transparent 45%);animation:drift 22s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate(6%,4%) scale(1.08)}}
+.tab:not(.hide){animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+.lamp{position:absolute;top:-30px;left:50%;width:170px;height:120px;transform:translateX(-50%);background:radial-gradient(ellipse at top,rgba(255,220,150,.35),transparent 70%);animation:flicker 5s infinite;pointer-events:none}
+@keyframes flicker{0%,100%{opacity:1}46%{opacity:.85}50%{opacity:1}72%{opacity:.9}}
+.mote{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe2a8;opacity:0;animation:mote 6s linear infinite}
+@keyframes mote{0%{opacity:0;transform:translateY(0)}20%{opacity:.8}100%{opacity:0;transform:translateY(-40px)}}
+.liq{animation:wave 2.4s ease-in-out infinite}
+@keyframes wave{50%{transform:translateY(-2px)}}
+.chip.pop{animation:chipIn .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes chipIn{from{transform:scale(.4);opacity:0}}
+.wk.working .ring .av svg{animation:bob 1.2s ease-in-out infinite}
+.fly{position:fixed;z-index:65;pointer-events:none;color:var(--gold);width:22px;height:22px}
+.fly svg{width:22px;height:22px}
+.bump{animation:bump .4s}
+@keyframes bump{30%{transform:scale(1.18)}}
 .say{position:absolute;top:104px;left:12px;max-width:44%;background:rgba(20,14,10,.84);border:1px solid var(--line);font-size:12px;line-height:1.4;padding:7px 10px;border-radius:14px 14px 14px 4px;z-index:2;box-shadow:0 8px 18px rgba(0,0,0,.35);animation:pop .35s}
 .react{position:absolute;left:50%;top:50%;width:min(280px,84%);transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;transition:.25s;background:rgba(20,14,10,.94);border:1px solid var(--gold);border-radius:20px;padding:14px 16px;text-align:center;z-index:5;box-shadow:0 16px 40px rgba(0,0,0,.5)}
 .react.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -102,9 +119,9 @@ input{font:inherit;width:100%;padding:12px 14px;border-radius:14px;border:1px so
 .ring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .ring .av{position:absolute;inset:7px;border-radius:50%;overflow:hidden}
 .ring .av svg{width:100%;height:100%;display:block}
-.ings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ings{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .ing{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 9px;border-radius:15px;background:#17110d;border:1px solid var(--line);font-size:11px;font-weight:700;transition:transform .1s,background .2s}
-.ing svg{width:38px;height:38px}
+.ing svg{width:30px;height:30px}
 .ing:active{background:#2e2216;border-color:var(--gold)}
 .cupbox{display:flex;justify-content:center;min-height:118px}
 .cupbox svg{width:150px;height:auto;overflow:visible}
@@ -237,8 +254,8 @@ h3{margin:0;font-weight:800;font-size:17px}
         <div class="lbl" id="pTxt" style="margin-top:6px;text-align:center;min-height:16px"></div>
       </div>
       <div id="queue" hidden></div>
-      <div class="lbl hide" id="wl" style="margin-top:-4px">Nhân viên phục vụ · tự pha và giao khách</div>
-      <div class="queue" id="waiters"></div>
+      
+      
       <div class="card" style="display:grid;gap:12px">
         <div class="cupbox" id="cupBox"></div>
         <div class="chips" id="cupChips" style="min-height:28px"></div>
@@ -248,6 +265,8 @@ h3{margin:0;font-weight:800;font-size:17px}
           <button class="btn" id="serve" style="flex:2">Pha & giao</button>
         </div>
       </div>
+      <div class="lbl hide" id="wl">Nhân viên phục vụ · tự pha và giao khách</div>
+      <div class="queue" id="waiters"></div>
     </section>
 
     <section id="t-book" class="tab hide" style="display:grid;gap:12px">
@@ -469,7 +488,7 @@ function review(s, text, q) {
 
 // Hình vẽ: khách, ly trà, icon
 const chip = k => `<span class="chip"><svg><use href="#i-${k}"/></svg>${ING[k].n}</span>`;
-function char(s, mood = "idle", anim = true) {
+function charOld(s, mood = "idle", anim = true) {
   const fo = s >= 100; s %= 100;
   const c = PAL[s % 6], h = fo ? "#d9b25a" : HAIR[s % 4], sk = fo ? "#f6dcc0" : "#f1cfa8";
   const eyes = mood === "happy"
@@ -480,13 +499,51 @@ function char(s, mood = "idle", anim = true) {
   const vb = anim ? "0 0 96 110" : "10 22 76 76";
   return `<svg viewBox="${vb}" class="${anim ? "bob" : ""}"><ellipse cx="48" cy="108" rx="34" ry="5" fill="#000" opacity=".35"/><path d="M14 110c2-26 14-38 34-38s32 12 34 38z" fill="${c}"/><path d="M14 110c2-26 14-38 34-38s32 12 34 38z" fill="url(#shade)"/><rect x="40" y="66" width="16" height="10" fill="#e8b98e"/><ellipse cx="48" cy="52" rx="22" ry="24" fill="${sk}"/><ellipse cx="48" cy="52" rx="22" ry="24" fill="url(#face)"/><path d="M26 50c-1-22 44-25 44 0-4-9-12-12-22-11s-17 4-22 11z" fill="${h}"/><ellipse cx="37" cy="63" rx="4" ry="2.6" fill="#f08e7a" opacity=".45"/><ellipse cx="59" cy="63" rx="4" ry="2.6" fill="#f08e7a" opacity=".45"/>${eyes}${brow}<path d="${mouth}" stroke="#2a1d14" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
 }
+function char(s, mood = "idle", anim = true) {
+  const fo = s >= 100; s %= 100;
+  const skin = fo ? "#f6dcc0" : "#f1cfa8", skinSh = fo ? "#e6c39c" : "#e3b07f";
+  const hair = fo ? "#d9b25a" : HAIR[s % 4], top = PAL[s % 6], st = s % 4;
+  const hairPath = [
+    "M26 50c-2-22 44-26 44 0c-4-8-12-12-22-11s-18 4-22 11z",
+    "M26 50c-2-22 44-26 44 0c-4-8-12-12-22-11s-18 4-22 11zM63 36c10 2 12 14 6 22c-2-5-5-9-9-11z",
+    "M24 50c-4-28 50-30 48 2l2 24c-4-6-6-14-6-22c-8 2-26 2-40 0c0 8-2 16-6 22z",
+    "M25 46c2-16 44-16 46 0c-6-4-14-6-23-6s-17 2-23 6z"
+  ][st];
+  const brows = mood === "angry" ? "M31 48l11 3M65 48l-11 3" : mood === "happy" ? "M32 45q5-3 10 0M54 45q5-3 10 0" : "M32 46q5-2 10 0M54 46q5-2 10 0";
+  const eyes = mood === "happy"
+    ? `<path d="M33 55q4-5 8 0M55 55q4-5 8 0" stroke="#2a1d14" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+    : `<g class="${anim ? "blink" : ""}"><ellipse cx="37" cy="55" rx="2.8" ry="3.3" fill="#2a1d14"/><ellipse cx="59" cy="55" rx="2.8" ry="3.3" fill="#2a1d14"/><circle cx="38" cy="54" r="1" fill="#fff"/><circle cx="60" cy="54" r="1" fill="#fff"/></g>`;
+  const line = d => `<path d="${d}" stroke="#7a2e22" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  const mouth = {
+    happy: `<path d="M40 66q8 8 16 0z" fill="#7a2e22"/>`,
+    ok: `<path d="M42 67h12" stroke="#7a2e22" stroke-width="2.4" stroke-linecap="round"/>`,
+    angry: line("M40 71q8-6 16 0")
+  }[mood] || line("M41 66q7 4 14 0");
+  return `<svg viewBox="${anim ? "0 0 96 110" : "12 24 72 72"}" class="${anim ? "bob" : ""}">
+<ellipse cx="48" cy="108" rx="34" ry="5" fill="#000" opacity=".35"/>
+<path d="M12 110c1-26 14-38 36-38s35 12 36 38z" fill="${top}"/>
+<path d="M12 110c1-26 14-38 36-38s35 12 36 38z" fill="url(#shade)"/>
+<path d="M36 72l12 13 12-13" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="41" y="66" width="14" height="10" rx="3" fill="${skinSh}"/>
+<ellipse cx="26" cy="56" rx="3.2" ry="4.6" fill="${skin}"/><ellipse cx="70" cy="56" rx="3.2" ry="4.6" fill="${skin}"/>
+<ellipse cx="48" cy="52" rx="22" ry="24" fill="${skin}"/>
+<ellipse cx="48" cy="52" rx="22" ry="24" fill="url(#face)"/>
+<path d="${hairPath}" fill="${hair}"/>
+<ellipse cx="37" cy="64" rx="4.2" ry="2.6" fill="#f08e7a" opacity=".42"/><ellipse cx="59" cy="64" rx="4.2" ry="2.6" fill="#f08e7a" opacity=".42"/>
+${eyes}
+<path d="${brows}" stroke="${hair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M48 58q1.6 2 0 3" stroke="rgba(0,0,0,.25)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+${mouth}
+</svg>`;
+}
+const motes = () => Array.from({length: 6}, () => `<i class="mote" style="left:${Math.random() * 90 | 0}%;top:${Math.random() * 60 | 0}%;animation-delay:${(Math.random() * 5).toFixed(1)}s"></i>`).join("");
 const ring = q => {
   const f = Math.max(0, q.t / q.max);
   return `<div class="ring"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="#2a2019" stroke-width="3"/><circle class="pr" cx="28" cy="28" r="24" fill="none" stroke="${f < .3 ? "#ef8a7a" : "#9bd17a"}" stroke-width="3" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="${150.8 * (1 - f)}"/></svg><div class="av" style="background:${PAL[q.s % 6]}33">${char(q.s, "idle", false)}</div></div>`;
 };
 const cupArt = hex => `<svg viewBox="0 0 120 110" aria-hidden="true">
 <path d="M100 40h8a11 11 0 010 22h-8" fill="none" stroke="#6d4e2e" stroke-width="5"/>
-${hex ? `<path d="M23 54h74l-5 28a12 12 0 01-12 10H41a12 12 0 01-12-10z" fill="${hex}"/>` : ""}
+${hex ? `<path class="liq" d="M23 54h74l-5 28a12 12 0 01-12 10H41a12 12 0 01-12-10z" fill="${hex}"/>` : ""}
 <path d="M20 32h80l-8 56a14 14 0 01-14 12H42a14 14 0 01-14-12z" fill="rgba(255,255,255,.05)" stroke="#e8b048" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M30 42v20" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-linecap="round"/>
 <g fill="none" stroke="#e8b048" stroke-width="2.5" stroke-linecap="round" opacity=".7">
@@ -508,7 +565,7 @@ function renderTop() {
 function renderStage(mood, enter = true) {
   $("stage").classList.remove("leaving");
   const q = Q[sel];
-  $("stage").innerHTML = `<div class="win"></div>` + (q
+  $("stage").innerHTML = `<div class="lamp"></div><div class="win"></div>${motes()}` + (q
     ? `<div class="bubble"><div class="rec" style="justify-content:center">${q.d.i.map(chip).join("")}</div><small>${q.d.n}</small></div><div class="say">${esc(q.line || "")}</div>
        <div class="char${enter ? " enter" : ""}">${char(q.s, mood || "idle")}</div>`
     : `<div class="empty">${openNow() ? "Đang chờ khách ghé tiệm…" : "Tiệm đang đóng cửa · mở lại lúc 6:00"}</div>`) + `<div class="counter"></div>`;
@@ -520,7 +577,7 @@ function renderQ() {
 }
 function renderCup() {
   $("cupBox").innerHTML = cupArt(cup.length ? avg(cup.map(k => ING[k].c)) : null);
-  $("cupChips").innerHTML = cup.length ? cup.map(chip).join("") : `<span class="lbl">Chọn nguyên liệu bên dưới</span>`;
+  $("cupChips").innerHTML = cup.length ? cup.map((k, i) => chip(k).replace('class="chip"', `class="chip${i === cup.length - 1 ? " pop" : ""}"`)).join("") : `<span class="lbl">Chọn nguyên liệu bên dưới</span>`;
 }
 function renderBook() {
   $("recipes").innerHTML = DRINKS.map((d, i) => {
@@ -549,6 +606,23 @@ function renderDrawer() {
   $("openBtn").textContent = manualClosed ? "Mở cửa tiệm" : "Đóng cửa tạm thời";
   $("dTg").innerHTML = U.tgId ? ico("u-tg") + "Đã liên kết Telegram · " + esc(U.tgName || "") : ico("u-tg") + "Mở game từ bot Telegram để liên kết";
   $("sndTxt").textContent = "Âm thanh: " + (SND ? "bật" : "tắt");
+}
+function flyCoin(n) {
+  const a = $("stage").getBoundingClientRect(), b = $("coins").getBoundingClientRect();
+  const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+  for (let i = 0; i < Math.min(6, 2 + Math.floor(n / 40)); i++) {
+    const c = document.createElement("div");
+    c.className = "fly"; c.innerHTML = ico("u-coin");
+    c.style.left = (a.left + a.width / 2) + "px"; c.style.top = (a.top + a.height / 2) + "px";
+    document.body.append(c);
+    c.animate([
+      {transform: "translate(-50%,-50%) scale(.6)", opacity: 0},
+      {transform: "translate(-50%,-50%) scale(1.1)", opacity: 1, offset: .25},
+      {transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.5)`, opacity: .3}
+    ], {duration: 720 + i * 80, delay: i * 70, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards"}).onfinish = () => c.remove();
+  }
+  setTimeout(() => $("coins").parentElement.classList.add("bump"), 700);
+  setTimeout(() => $("coins").parentElement.classList.remove("bump"), 1100);
 }
 function confetti() {
   const cols = ["#f0bd5a", "#9bd17a", "#ef8a7a", "#7fb0c8", "#fff4dc"];
@@ -597,6 +671,7 @@ function serve() {
     pay = Math.round(q.d.p * (1 + .15 * (U.shop - 1)) * (.4 + r * .8) * combo() * (q.vip ? 1.5 : 1));
     if (U.streak % 5 === 0) { pay += 40 * U.shop; toast(`Chuỗi ${U.streak} ly! Thưởng thêm ${fmt(40 * U.shop)} xu`); }
     U.coins += pay; U.rep += s * 2;
+    flyCoin(pay);
     mood = s >= 3 ? "happy" : "ok";
     text = say(q, s);
     beep(880);
@@ -662,6 +737,7 @@ function waitersAct() {
     const el = document.querySelectorAll("#waiters .wk")[i];
     if (!el) return;
     el.querySelector(".wpr").setAttribute("stroke-dashoffset", 150.8 * (v / WCD));
+    el.classList.toggle("working", v > 0);
     el.querySelector(".wt").textContent = v > 0 ? `Đang pha · ${Math.ceil(v)}s` : "Đang rảnh";
   });
 }
@@ -673,6 +749,7 @@ function buy(k) {
   if (U.coins < c) return toast("Chưa đủ xu");
   U.coins -= c;
   if (k === "maxEn") { U.maxEn += 5; U.en += 5; } else U[k]++;
+  if (k === "shop") { $("lv").animate([{transform: "scale(1)"}, {transform: "scale(1.15)"}, {transform: "scale(1)"}], {duration: 500}); toast("Lên cấp! Có món mới"); }
   renderTop(); renderUp(); save(); beep(660);
 }
 function collect() {
