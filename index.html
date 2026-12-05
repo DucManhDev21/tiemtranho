@@ -272,6 +272,7 @@ h3{margin:0;font-weight:800;font-size:17px}
     </section>
 
     <section id="t-book" class="tab hide" style="display:grid;gap:12px">
+      <div id="missions"></div>
       <div class="card" style="display:grid;gap:10px">
         <h3>Sổ công thức</h3>
         <div id="recipes" style="display:grid;gap:10px"></div>
@@ -284,6 +285,7 @@ h3{margin:0;font-weight:800;font-size:17px}
 
     <section id="t-up" class="tab hide">
       <div id="upList" style="display:grid;gap:12px"></div>
+      <div id="gemShop" style="display:grid"></div>
     </section>
 
     <section id="t-rank" class="tab hide">
@@ -341,7 +343,8 @@ h3{margin:0;font-weight:800;font-size:17px}
 </aside>
 
 <div id="popup" class="ov hide">
-  <div class="card" style="max-width:320px;text-align:center">
+  <div class="card" style="max-width:320px;text-align:center;position:relative">
+    <button id="pX" aria-label="Đóng" class="ib" style="position:absolute;right:10px;top:10px;width:34px;height:34px"><svg class="u"><use href="#u-x"/></svg></button>
     <h3 id="pTitle" style="margin-bottom:8px"></h3>
     <p id="pMsg" class="lbl" style="font-size:14px;color:var(--ink)"></p>
     <button class="btn" id="pOk" style="margin-top:14px;width:100%">Đã hiểu</button>
@@ -414,10 +417,10 @@ const REV = {
 const UPG = [
   ["shop","Cấp Tiệm","Mở thêm món và tăng giá bán 15% mỗi cấp","u-shop"],
   ["machine","Máy pha tự động","Tăng tốc độ thu xu khi bạn vắng mặt","u-clock"],
-  ["staff","Nhân viên phục vụ","Thuê thêm 1 phục vụ tự pha và giao khách, tăng thu nhập khi vắng mặt","u-cup"],
+  ["staff","Nhân viên 15 phút","Thuê phục vụ trong 15 phút, tự pha và giao khách. Hết giờ nhân viên tự về","u-cup"],
   ["maxEn","Bình thể lực","+5 thể lực tối đa","u-bolt"]
 ];
-const DEF = {name:"Tiệm mới",coins:0,gems:0,rep:0,en:10,maxEn:10,shop:1,machine:1,staff:1,streak:0,daily:"",rsum:0,rcount:0,reviews:[],refCount:0,refBy:"",tgId:null,tgName:"",isBanned:false,lastCollect:Date.now(),lastEn:Date.now()};
+const DEF = {name:"Tiệm mới",coins:0,gems:0,rep:0,en:10,maxEn:10,shop:1,machine:1,staff:1,streak:0,daily:"",hires:[],mDay:"",mServe:0,m5:0,mBest:0,mClaimed:[],boostUntil:0,rsum:0,rcount:0,reviews:[],refCount:0,refBy:"",tgId:null,tgName:"",isBanned:false,lastCollect:Date.now(),lastEn:Date.now()};
 
 let U = null, uid = null, Q = [], sel = 0, cup = [], qid = 0, busy = false, stageKey = null, sig = "";
 let saveT = null, SND = true, ac = null, regMode = false, manualClosed = false, lastSpawn = 0;
@@ -471,7 +474,7 @@ function save(now) {
 }
 const setP = (p, t) => { $("ldBar").style.width = p + "%"; $("ldTxt").textContent = t; };
 const combo = () => 1 + Math.min(U.streak, 10) * .1;
-const pending = () => Math.min(480, (Date.now() - U.lastCollect) / 60000) * 10 * U.machine * U.staff;
+const pending = () => Math.min(480, (Date.now() - U.lastCollect) / 60000) * 10 * U.machine * (1 + activeHires().length) * (boosted() ? 2 : 1);
 function collectSilent() {
   const a = Math.floor(pending());
   if (a > 0) { U.coins += a; U.lastCollect = Date.now(); }
@@ -723,7 +726,38 @@ function renderCup() {
   $("cupBox").innerHTML = cupArt(cup.length ? avg(cup.map(k => ING[k].c)) : null);
   $("cupChips").innerHTML = cup.length ? cup.map((k, i) => chip(k).replace('class="chip"', `class="chip${i === cup.length - 1 ? " pop" : ""}"`)).join("") : `<span class="lbl">Chọn nguyên liệu bên dưới</span>`;
 }
+const MISSIONS = [
+  {id: "serve10", n: "Phục vụ 10 khách", goal: 10, get: () => U.mServe, reward: {coins: 500}},
+  {id: "five3", n: "Đạt 5 sao 3 lần", goal: 3, get: () => U.m5, reward: {coins: 300, gems: 1}},
+  {id: "streak5", n: "Chuỗi 5 ly liên tiếp", goal: 5, get: () => U.mBest, reward: {coins: 400}},
+];
+function checkMissionDay() {
+  if (U.mDay === today()) return;
+  Object.assign(U, {mDay: today(), mServe: 0, m5: 0, mBest: 0, mClaimed: []});
+}
+function renderMissions() {
+  checkMissionDay();
+  return `<div class="card" style="display:grid;gap:10px"><h3>Nhiệm vụ hôm nay</h3>` + MISSIONS.map(m => {
+    const p = Math.min(m.get(), m.goal), done = p >= m.goal, claimed = U.mClaimed.includes(m.id);
+    const reward = [m.reward.coins ? fmt(m.reward.coins) + " xu" : "", m.reward.gems ? m.reward.gems + " KC" : ""].filter(Boolean).join(" · ");
+    return `<div class="rcp" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div class="row"><b style="font-size:14px">${m.n}</b><span class="lbl">${p}/${m.goal}</span></div>
+      <div class="bar"><i style="width:${p / m.goal * 100}%"></i></div>
+      <div class="row"><span class="lbl">Thưởng: ${reward}</span>
+      ${claimed ? '<span class="lbl" style="color:var(--jade)">Đã nhận ✓</span>'
+        : `<button class="btn${done ? "" : " ghost"}" data-claim="${m.id}" ${done ? "" : "disabled"} style="padding:8px 12px">Nhận</button>`}</div></div>`;
+  }).join("") + `</div>`;
+}
+function claimMission(id) {
+  const m = MISSIONS.find(x => x.id === id);
+  if (!m || U.mClaimed.includes(id) || m.get() < m.goal) return;
+  U.mClaimed = [...U.mClaimed, id];
+  U.coins += m.reward.coins || 0; U.gems += m.reward.gems || 0;
+  toast(`Nhiệm vụ xong! +${fmt(m.reward.coins || 0)} xu`); beep(990);
+  renderTop(); save(true);
+}
 function renderBook() {
+  $("missions").innerHTML = renderMissions();
   $("recipes").innerHTML = DRINKS.map((d, i) => {
     const ok = U.shop >= d.lv;
     return `<div class="rcp${ok ? "" : " lock"}">${cupArt(avg(d.i.map(k => ING[k].c)))}
@@ -735,9 +769,34 @@ function renderBook() {
       <p style="margin:8px 0 0;font-size:14px;line-height:1.5">${esc(r.c)}</p></div>`).join("")
     || `<p class="lbl" style="margin:0">Chưa có đánh giá nào. Hãy phục vụ khách đầu tiên!</p>`;
 }
+const GEM_SHOP = [
+  {id: "refill", n: "Hồi đầy thể lực", d: "Lấy lại toàn bộ thể lực ngay", cost: 5, icon: "u-bolt"},
+  {id: "boost", n: "Nhân đôi xu 30 phút", d: "Xu từ mỗi ly và thu nhập quầy x2", cost: 10, icon: "u-coin"},
+  {id: "level", n: "Lên cấp tiệm ngay", d: "Tăng 1 cấp, mở thêm một món", cost: 20, icon: "u-shop"},
+];
+const boosted = () => Date.now() < (U.boostUntil || 0);
+function buyGem(id) {
+  const it = GEM_SHOP.find(x => x.id === id);
+  if (!it) return;
+  if (U.gems < it.cost) return toast("Không đủ kim cương");
+  U.gems -= it.cost;
+  if (id === "refill") U.en = U.maxEn;
+  if (id === "boost") U.boostUntil = Math.max(Date.now(), U.boostUntil || 0) + 30 * 60000;
+  if (id === "level") U.shop++;
+  toast(`Đã dùng: ${it.n}`); beep(660);
+  renderTop(); renderUp(); save(true);
+}
+function renderGemShop() {
+  const left = boosted() ? `<div class="lbl" style="color:var(--jade)">Đang nhân đôi xu · còn ${Math.ceil((U.boostUntil - Date.now()) / 60000)} phút</div>` : "";
+  return `<div class="card" style="display:grid;gap:10px"><h3>Cửa hàng kim cương</h3>${left}` + GEM_SHOP.map(it => `
+    <div class="card row"><div class="pill" style="padding:10px;border-radius:14px;color:#9bd1ff">${ico(it.icon)}</div>
+    <div class="grow"><b>${it.n}</b><div class="lbl">${it.d}</div></div>
+    <button class="btn" data-gem="${it.id}" style="padding:10px 12px">${ico("u-gem")}${it.cost}</button></div>`).join("") + `</div>`;
+}
 function renderUp() {
+  $("gemShop").innerHTML = renderGemShop();
   $("upList").innerHTML = UPG.map(([k, n, d, ic]) => {
-    const lv = k === "maxEn" ? U.maxEn / 5 - 1 : U[k];
+    const lv = k === "maxEn" ? U.maxEn / 5 - 1 : k === "staff" ? activeHires().length : U[k];
     return `<div class="card row"><div class="pill" style="padding:10px;border-radius:14px;color:var(--gold)">${ico(ic)}</div>
       <div class="grow"><b>${n}</b> <span class="lbl">· Cấp ${lv}</span><div class="lbl">${d}</div></div>
       <button class="btn" data-buy="${k}" style="padding:10px 12px">${ico("u-coin")}${fmt(cost(k))}</button></div>`;
@@ -812,7 +871,8 @@ function serve() {
     const r = q.t / q.max;
     s = r >= .6 ? 5 : r >= .35 ? 4 : r >= .15 ? 3 : 2;
     U.streak++;
-    pay = Math.round(q.d.p * (1 + .15 * (U.shop - 1)) * (.4 + r * .8) * combo() * (q.vip ? 1.5 : 1));
+    checkMissionDay(); U.mServe++; if (s === 5) U.m5++; U.mBest = Math.max(U.mBest, U.streak);
+    pay = Math.round(q.d.p * (1 + .15 * (U.shop - 1)) * (.4 + r * .8) * combo() * (q.vip ? 1.5 : 1) * (boosted() ? 2 : 1));
     if (U.streak % 5 === 0) { pay += 40 * U.shop; toast(`Chuỗi ${U.streak} ly! Thưởng thêm ${fmt(40 * U.shop)} xu`); }
     U.coins += pay; U.rep += s * 2;
     flyCoin(pay);
@@ -854,7 +914,8 @@ function serve() {
 const WNAMES = ["Bé Na", "Anh Khoa", "Chị Trang", "Bạn Quân", "Em Vân"];
 const WCD = 22; // giây pha một ly
 let wcd = [];
-const waiterCount = () => Math.max(0, U.staff - 1);
+const activeHires = () => (U.hires || []).filter(t => t > Date.now());
+const waiterCount = () => activeHires().length;
 function renderWaiters() {
   const n = waiterCount();
   $("wl").classList.toggle("hide", !n);
@@ -888,11 +949,13 @@ function waitersAct() {
 
 function buy(k) {
   collectSilent();
-  if (k === "staff" && U.staff >= 6) return toast("Đã đủ 5 nhân viên");
+  if (k === "staff" && activeHires().length >= 5) return toast("Đã đủ 5 nhân viên");
   const c = cost(k);
   if (U.coins < c) return toast("Chưa đủ xu");
   U.coins -= c;
-  if (k === "maxEn") { U.maxEn += 5; U.en += 5; } else U[k]++;
+  if (k === "maxEn") { U.maxEn += 5; U.en += 5; }
+  else if (k === "staff") { U.hires = activeHires(); U.hires.push(Date.now() + 15 * 60000); }
+  else U[k]++;
   if (k === "shop") { $("lv").animate([{transform: "scale(1)"}, {transform: "scale(1.15)"}, {transform: "scale(1)"}], {duration: 500}); toast("Lên cấp! Có món mới"); }
   renderTop(); renderUp(); save(); beep(660);
 }
@@ -979,6 +1042,7 @@ function tick() {
     $("pBar").style.width = q ? (q.t / q.max * 100) + "%" : "0%";
     $("pTxt").textContent = q ? `Khách còn khoảng ${q.t} giây${Q.length > 1 ? " · " + (Q.length - 1) + " khách đang chờ" : ""}` : "";
   }
+  if (U.hires && U.hires.some(t => t <= Date.now())) U.hires = activeHires();
   waitersAct();
   if (document.body.dataset.tod !== tod()) document.body.dataset.tod = tod();
   $("afk").textContent = fmt(pending()) + " xu";
@@ -1031,11 +1095,12 @@ onAuthStateChanged(auth, async u => {
     sig = Q.map(q => q.id).join() + "|" + sel; renderQ();
     renderTop(); renderDaily(); renderUp(); renderCup(); renderDrawer();
 
-    if (cfg.popupActive && !sessionStorage.getItem("pd_" + cfg.popupId)) {
+    if (cfg.popupActive && Date.now() > Number(localStorage.getItem("pd_" + cfg.popupId) || 0)) {
       $("pTitle").textContent = cfg.popupTitle || "Thông báo";
       $("pMsg").textContent = cfg.popupMessage || "";
       $("popup").classList.remove("hide");
-      $("pOk").onclick = () => { sessionStorage.setItem("pd_" + cfg.popupId, "1"); $("popup").classList.add("hide"); };
+      const hidePopup = () => { const d = new Date(); d.setHours(24, 0, 0, 0); localStorage.setItem("pd_" + cfg.popupId, String(d.getTime())); $("popup").classList.add("hide"); };
+      $("pOk").onclick = hidePopup; $("pX").onclick = hidePopup;
     }
   } catch (e) { setP(100, "Lỗi: " + e.message); }
 });
@@ -1132,6 +1197,8 @@ $("nav").onclick = e => {
   if (t === "rank") loadRank();
   if (t === "up") renderUp();
 };
+$("gemShop").onclick = e => { const id = e.target.closest("[data-gem]")?.dataset.gem; if (id) buyGem(id); };
+$("missions").onclick = e => { const id = e.target.closest("[data-claim]")?.dataset.claim; if (id) { claimMission(id); renderBook(); } };
 window.addEventListener("beforeunload", () => save(true));
 </script>
 </body>
